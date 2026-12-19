@@ -329,10 +329,10 @@ Panel {
             Row {
               id: heroRow
               anchors.horizontalCenter: parent.horizontalCenter
-              spacing: Style.space(22)
+              spacing: Style.space(12)
 
               Text {
-                // Baseline-aligned, not center-aligned: "July 26" carries a
+                // Baseline-aligned, not center-aligned: the date carries a
                 // descender, so centering the two boxes leaves the icon
                 // sitting visibly low against the digits.
                 anchors.baseline: heroDate.baseline
@@ -344,19 +344,20 @@ Panel {
                 // Decorative, and deliberately outside the Style.font.*
                 // scale. Sized so the glyph reads at the cap height of the
                 // date beside it rather than towering over it.
-                font.pixelSize: 48
+                font.pixelSize: 32
               }
 
               Text {
                 id: heroDate
                 textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.today.toLocaleDateString(root.labelLocale, Commons.I18n.t("clock.dayMonthFormat"))
+                text: root.today.getFullYear() + "年" + (root.today.getMonth() + 1) + "月"
+                  + root.today.getDate() + "日"
                 color: heroMouse.containsMouse
                   ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent)
                   : root.contentForeground
                 font.family: root.contentFontFamily
-                font.pixelSize: 52
+                font.pixelSize: 34
                 font.bold: true
               }
             }
