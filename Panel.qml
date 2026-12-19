@@ -843,11 +843,12 @@ Panel {
               id: almanacColumn
               anchors.horizontalCenter: parent.horizontalCenter
               width: gridColumn.width
-              spacing: Style.space(6)
+              spacing: Style.space(7)
 
               readonly property int labelWidth: Style.space(44)
-              readonly property int valueWidth: width - labelWidth - Style.space(6)
-              readonly property int pairValueWidth: Math.floor((width - labelWidth * 2 - Style.space(6) * 3) / 2)
+              readonly property int rowGap: Style.space(8)
+              readonly property int valueWidth: width - labelWidth - rowGap
+              readonly property int pairValueWidth: Math.floor((width - labelWidth * 2 - rowGap * 3) / 2)
               readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 12) / 13)
 
               Rectangle {
@@ -859,24 +860,23 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(8)
+                spacing: almanacColumn.rowGap
 
                 Text {
-                  id: almanacTitle
+                  width: almanacColumn.labelWidth
                   textFormat: Text.PlainText
                   text: "日曆"
                   color: root.contentForeground
                   font.family: root.contentFontFamily
-                  font.pixelSize: Style.font.body
+                  font.pixelSize: Style.font.bodySmall
                 }
 
                 Text {
+                  width: almanacColumn.valueWidth
                   textFormat: Text.PlainText
-                  anchors.verticalCenter: parent.verticalCenter
-                  width: parent.width - almanacTitle.width - parent.spacing
                   elide: Text.ElideRight
-                  text: root.selectedDateLabel() + "　農曆 " + root.almanac.lunarText
-                  color: Qt.darker(root.contentForeground, 1.45)
+                  text: root.selectedDateLabel()
+                  color: root.contentForeground
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
                 }
@@ -884,7 +884,31 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "農曆"
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.valueWidth
+                  textFormat: Text.PlainText
+                  elide: Text.ElideRight
+                  text: root.almanac.lunarText
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -908,7 +932,7 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -932,7 +956,7 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -973,7 +997,7 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -1014,7 +1038,7 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -1029,7 +1053,7 @@ Panel {
                   width: almanacColumn.valueWidth
                   textFormat: Text.PlainText
                   wrapMode: Text.Wrap
-                  lineHeight: 1.15
+                  lineHeight: 1.25
                   text: root.almanac.yi
                   color: root.contentForeground
                   font.family: root.contentFontFamily
@@ -1039,7 +1063,7 @@ Panel {
 
               Row {
                 width: parent.width
-                spacing: Style.space(6)
+                spacing: almanacColumn.rowGap
 
                 Text {
                   width: almanacColumn.labelWidth
@@ -1054,7 +1078,7 @@ Panel {
                   width: almanacColumn.valueWidth
                   textFormat: Text.PlainText
                   wrapMode: Text.Wrap
-                  lineHeight: 1.15
+                  lineHeight: 1.25
                   text: root.almanac.ji
                   color: root.contentForeground
                   font.family: root.contentFontFamily

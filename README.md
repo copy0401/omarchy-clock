@@ -19,7 +19,7 @@ timezone selector, and the right-click format cycling.
 - Lunar date under every day in the month grid (`初一` shows the lunar month
   name, e.g. `冬月`, `閏六月`; other days show `初二`, `十一`, `廿三`, …).
 - Clicking a date selects it and shows that day's 日曆 below the calendar:
-  - 農曆年月日與干支生肖
+  - 日曆（西曆日期）與農曆（農曆年月日與干支生肖）分行對齊顯示
   - 節氣（當日節氣與下一個節氣的日期、時間）
   - 胎神
   - 喜神、財神
