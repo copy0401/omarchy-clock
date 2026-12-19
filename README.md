@@ -1,15 +1,19 @@
-# Omarchy Clock (narrow weekday, lunar calendar & 黃曆)
+# Omarchy Clock (narrow weekday, lunar calendar & 日曆)
 
 A small fork of Omarchy's built-in `omarchy.clock` bar widget that adds a
 `yyyy/MM/dd (n) HH:mm` display preset, lunar dates under every calendar day,
-and a Chinese almanac (黃曆) panel for the selected date.
+and a Chinese almanac (日曆) panel for the selected date.
 
 ```text
 2026/12/19 (六) 15:50
 ```
 
-Everything else from the built-in clock is kept: calendar popup, week numbers,
-timezone selector, and the right-click format cycling.
+## Preview
+
+![My Clock panel](preview.png)
+
+The bar label shows `2026/12/19 (六) 15:50`; left-clicking it opens the
+calendar with lunar dates and the selected day's 日曆 below.
 
 ## Features
 
@@ -39,6 +43,24 @@ timezone selector, and the right-click format cycling.
 - Added `Trad.js` with Traditional Chinese mappings generated from OpenCC
   (s2tw) for the almanac terms.
 
+## 資料來源 / Data source
+
+The lunar calendar, solar terms (節氣), and every almanac field in the 日曆
+panel — 胎神, 宜/忌, 喜神/財神, 日煞, 日沖, and each 時辰's 天神 (time-lord),
+黃道/黑道, and 吉/凶 — are computed on the fly by
+[6tail/lunar-javascript](https://github.com/6tail/lunar-javascript) v1.7.9
+(MIT), vendored as `Lunar.js`.
+
+- Solar terms come from `lunar.getPrevJieQi(true)` / `getNextJieQi(true)`.
+- 時辰吉凶 come from `lunar.getTimes()`, whose 天神 and 吉/凶 follow the
+  日干支 → 黃道十二神 (青龍、明堂、天刑、朱雀、金匱、天德、白虎、玉堂、
+  天牢、玄武、司命、勾陳) rule in `LunarUtil.TIAN_SHEN`.
+- The library outputs Simplified Chinese; `Trad.js` converts the resulting
+  strings to Traditional Chinese (generated once with OpenCC `s2tw`).
+
+The 天神/吉凶 data is therefore derived by the library's astronomical and
+almanac tables — it is not hand-curated here.
+
 ## Install
 
 ```bash
@@ -54,10 +76,12 @@ omarchy bar set cc.clock format 'yyyy/MM/dd (n) HH:mm'
 
 Right-clicking the clock cycles through the available formats; the chosen
 format is saved to `~/.config/omarchy/shell.json`. Left-clicking opens the
-calendar and 黃曆 panel.
+calendar and 日曆 panel.
 
 ## Credits
 
 - Based on Omarchy's built-in clock plugin (`omarchy.clock`), MIT licensed.
 - Lunar and almanac calculations by
   [6tail/lunar-javascript](https://github.com/6tail/lunar-javascript), MIT.
+- Traditional Chinese conversion generated with
+  [OpenCC](https://github.com/BYVoid/OpenCC) (`s2tw`).
