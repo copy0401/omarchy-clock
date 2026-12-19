@@ -18,14 +18,14 @@ timezone selector, and the right-click format cycling.
   (`Locale.NarrowFormat`), e.g. `六` in `zh-TW`.
 - Lunar date under every day in the month grid (`初一` shows the lunar month
   name, e.g. `冬月`, `閏六月`; other days show `初二`, `十一`, `廿三`, …).
-- Clicking a date selects it and shows that day's 黃曆 below the calendar:
+- Clicking a date selects it and shows that day's 日曆 below the calendar:
   - 農曆年月日與干支生肖
-  - 節氣（當日或下一個節氣與時間）
+  - 節氣（當日節氣與下一個節氣的日期、時間）
   - 胎神
   - 喜神、財神
   - 日煞、日沖
   - 宜、忌
-  - 每個時辰的吉凶（含天神與時段）
+  - 每個時辰的凶／吉（含時段與天神，單行排列）
 - All lunar/almanac text is converted to Traditional Chinese.
 
 ## What changed

@@ -848,7 +848,7 @@ Panel {
               readonly property int labelWidth: Style.space(44)
               readonly property int valueWidth: width - labelWidth - Style.space(6)
               readonly property int pairValueWidth: Math.floor((width - labelWidth * 2 - Style.space(6) * 3) / 2)
-              readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 6) / 7)
+              readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 3) / 4)
 
               Rectangle {
                 width: parent.width
@@ -864,11 +864,10 @@ Panel {
                 Text {
                   id: almanacTitle
                   textFormat: Text.PlainText
-                  text: "黃曆"
+                  text: "日曆"
                   color: root.contentForeground
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.body
-                  font.bold: true
                 }
 
                 Text {
@@ -900,7 +899,7 @@ Panel {
                   width: almanacColumn.valueWidth
                   textFormat: Text.PlainText
                   wrapMode: Text.Wrap
-                  text: root.almanac.jieQiText
+                  text: root.almanac.termText
                   color: root.contentForeground
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
@@ -1073,7 +1072,7 @@ Panel {
 
               Grid {
                 width: parent.width
-                columns: 7
+                columns: 4
                 columnSpacing: root.cellSpacing
                 rowSpacing: root.cellSpacing
 
@@ -1085,7 +1084,7 @@ Panel {
                     readonly property bool auspicious: modelData.luck === "吉"
 
                     width: almanacColumn.timeChipWidth
-                    height: Style.space(36)
+                    height: Style.space(20)
                     radius: Style.cornerRadius
                     color: auspicious
                       ? Style.normalFillFor(Commons.Color.accent, Commons.Color.accent)
@@ -1095,28 +1094,17 @@ Panel {
                       ? Style.normalBorderFor(Commons.Color.accent, Commons.Color.accent)
                       : Style.normalBorderFor(Commons.Color.urgent, Commons.Color.urgent)
 
-                    Column {
+                    Text {
                       anchors.centerIn: parent
-                      spacing: 0
-
-                      Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        textFormat: Text.PlainText
-                        text: modelData.range + " " + modelData.zhi
-                        color: root.contentForeground
-                        font.family: root.contentFontFamily
-                        font.pixelSize: Style.font.caption
-                      }
-
-                      Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        textFormat: Text.PlainText
-                        text: modelData.tianShen + " " + modelData.luck
-                        color: auspicious ? Commons.Color.accent : Commons.Color.urgent
-                        font.family: root.contentFontFamily
-                        font.pixelSize: Style.font.caption
-                        font.bold: true
-                      }
+                      width: parent.width - Style.space(4)
+                      horizontalAlignment: Text.AlignHCenter
+                      textFormat: Text.PlainText
+                      wrapMode: Text.NoWrap
+                      elide: Text.ElideRight
+                      text: modelData.range + " " + modelData.zhi + " " + modelData.tianShen + " " + modelData.luck
+                      color: auspicious ? Commons.Color.accent : Commons.Color.urgent
+                      font.family: root.contentFontFamily
+                      font.pixelSize: Style.font.caption
                     }
                   }
                 }

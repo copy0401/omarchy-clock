@@ -27,19 +27,21 @@ function joinTerms(list) {
   return (list || []).map(Trad.t).join("、")
 }
 
+function termWithTime(jieQi) {
+  var parts = String(jieQi.getSolar().toYmdHms()).split(/[- :]/) // yyyy, MM, dd, HH, mm, ss
+  var time = parts[3] + ":" + parts[4]
+  return Trad.t(jieQi.getName()) + "（" + parts[1] + "/" + parts[2] + " " + time + "）"
+}
+
 // Full almanac for the selected date. All strings are already Traditional
 // Chinese, so QML only has to lay them out.
 function forDate(year, month, day) {
   var lunar = lunarOf(year, month, day)
-  var jieQi = Trad.t(lunar.getJieQi())
-  var next = lunar.getNextJieQi()
-  var nextName = Trad.t(next.getName())
-  var stamp = String(next.getSolar().toYmdHms())
-  var parts = stamp.split(/[- :]/) // yyyy, MM, dd, HH, mm, ss
-  var time = parts[3] + ":" + parts[4]
-  var jieQiText = jieQi !== ""
-    ? jieQi + "（今日 " + time + "）"
-    : "下個節氣：" + nextName + "（" + parts[1] + "/" + parts[2] + " " + time + "）"
+  // Solar terms covering the selected day: the term in effect that day
+  // (including a term that starts on that day) and the next one to arrive.
+  var current = lunar.getPrevJieQi(true)
+  var next = lunar.getNextJieQi(true)
+  var jieQiText = "當日：" + termWithTime(current) + "　下個：" + termWithTime(next)
 
   var times = lunar.getTimes().map(function(t) {
     var minHm = String(t.getMinHm())
@@ -64,8 +66,7 @@ function forDate(year, month, day) {
     monthName: Trad.t(lunar.getMonthInChinese()) + "月",
     dayName: Trad.t(lunar.getDayInChinese()),
     lunarText: Trad.t(lunar.getYearInGanZhi()) + "年（" + Trad.t(lunar.getYearShengXiao()) + "）" + Trad.t(lunar.getMonthInChinese()) + "月" + Trad.t(lunar.getDayInChinese()),
-    jieQi: jieQi,
-    jieQiText: jieQiText,
+    termText: jieQiText,
     taiShen: Trad.t(lunar.getDayPositionTai()),
     xiShen: Trad.t(lunar.getDayPositionXiDesc()),
     caiShen: Trad.t(lunar.getDayPositionCaiDesc()),
