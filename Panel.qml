@@ -848,7 +848,7 @@ Panel {
               readonly property int labelWidth: Style.space(44)
               readonly property int valueWidth: width - labelWidth - Style.space(6)
               readonly property int pairValueWidth: Math.floor((width - labelWidth * 2 - Style.space(6) * 3) / 2)
-              readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 3) / 4)
+              readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 12) / 13)
 
               Rectangle {
                 width: parent.width
@@ -1072,7 +1072,7 @@ Panel {
 
               Grid {
                 width: parent.width
-                columns: 4
+                columns: 13
                 columnSpacing: root.cellSpacing
                 rowSpacing: root.cellSpacing
 
@@ -1084,7 +1084,7 @@ Panel {
                     readonly property bool auspicious: modelData.luck === "吉"
 
                     width: almanacColumn.timeChipWidth
-                    height: Style.space(20)
+                    height: Style.space(58)
                     radius: Style.cornerRadius
                     color: auspicious
                       ? Style.normalFillFor(Commons.Color.accent, Commons.Color.accent)
@@ -1094,17 +1094,46 @@ Panel {
                       ? Style.normalBorderFor(Commons.Color.accent, Commons.Color.accent)
                       : Style.normalBorderFor(Commons.Color.urgent, Commons.Color.urgent)
 
-                    Text {
+                    Column {
                       anchors.centerIn: parent
-                      width: parent.width - Style.space(4)
-                      horizontalAlignment: Text.AlignHCenter
-                      textFormat: Text.PlainText
-                      wrapMode: Text.NoWrap
-                      elide: Text.ElideRight
-                      text: modelData.range + " " + modelData.zhi + " " + modelData.tianShen + " " + modelData.luck
-                      color: auspicious ? Commons.Color.accent : Commons.Color.urgent
-                      font.family: root.contentFontFamily
-                      font.pixelSize: Style.font.caption
+                      spacing: 0
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.range
+                        color: root.contentForeground
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Math.max(7, Style.font.caption - 2)
+                      }
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.zhi
+                        color: root.contentForeground
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Style.font.bodySmall
+                      }
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.tianShen
+                        color: root.contentForeground
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Style.font.caption
+                      }
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.luck
+                        color: auspicious ? Commons.Color.accent : Commons.Color.urgent
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Style.font.caption
+                        font.bold: true
+                      }
                     }
                   }
                 }

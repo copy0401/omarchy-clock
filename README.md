@@ -25,7 +25,7 @@ timezone selector, and the right-click format cycling.
   - 喜神、財神
   - 日煞、日沖
   - 宜、忌
-  - 每個時辰的凶／吉（含時段與天神，單行排列）
+  - 每個時辰的凶／吉（13 時辰單列排列，每欄直向顯示時段、時辰、天神與吉凶）
 - All lunar/almanac text is converted to Traditional Chinese.
 
 ## What changed
