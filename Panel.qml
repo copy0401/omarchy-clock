@@ -3,14 +3,15 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
+import "Almanac.js" as Almanac
 
 // The clock's calendar popup: a month grid with ISO week numbers, built to
 // sit beside the weather panel — same hero-over-detail composition, same
 // spacing scale, same small-caps labels.
 //
-// The grid is a read-out rather than a picker: today is the only marked
-// day, and the only thing that moves is which month is on screen —
-// chevrons, the scroll wheel, and the arrow keys all step it.
+// The grid is a picker: today stays outlined and clicking any day selects it
+// for the 黃曆 below. Chevrons, the scroll wheel, and the arrow keys all step
+// the month on screen.
 //
 // BarWidget.qml owns the bar label and hands this panel the button to
 // anchor against.
@@ -35,8 +36,14 @@ Panel {
   property date today: new Date()
   readonly property string todayKey: Model.keyForDate(today)
 
-  // The month on screen. Stepping moves this and nothing else: the grid is
-  // a read-out, not a picker, so there is no per-day cursor to keep in sync.
+  // The day whose almanac is shown below the grid. Opens on today; clicking
+  // any date in the grid selects it without changing the month on screen.
+  property date selectedDate: new Date()
+  readonly property string selectedKey: Model.keyForDate(selectedDate)
+  readonly property var almanac: Almanac.forDate(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
+
+  // The month on screen. Stepping moves this and pulls the selection along:
+  // today when landing back on the current month, otherwise the first day.
   property int viewYear: today.getFullYear()
   property int viewMonth: today.getMonth()
   // A wheel notch steps one month, and a touchpad adds up its smaller deltas
@@ -89,7 +96,7 @@ Panel {
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property int cellWidth: Style.space(52)
-  readonly property int cellHeight: Style.space(34)
+  readonly property int cellHeight: Style.space(44)
   readonly property int cellSpacing: Style.space(2)
   readonly property int weekColumnWidth: Style.space(32)
   readonly property int gutterWidth: Style.space(14)
@@ -132,12 +139,28 @@ Panel {
   function goToToday() {
     root.viewYear = today.getFullYear()
     root.viewMonth = today.getMonth()
+    root.selectedDate = today
+  }
+
+  function selectDate(year, month, day) {
+    root.selectedDate = new Date(year, month, day, 12)
+  }
+
+  function selectedDateLabel() {
+    var date = root.selectedDate
+    var weekday = root.labelLocale.dayName(date.getDay(), Locale.NarrowFormat)
+    return date.toLocaleDateString(root.labelLocale, "yyyy/MM/dd") + " (" + weekday + ")"
   }
 
   function moveMonth(delta) {
     var next = Model.stepMonth(viewYear, viewMonth, delta)
     root.viewYear = next.year
     root.viewMonth = next.month
+    if (next.year === root.today.getFullYear() && next.month === root.today.getMonth()) {
+      root.selectedDate = root.today
+    } else if (root.selectedDate.getFullYear() !== next.year || root.selectedDate.getMonth() !== next.month) {
+      root.selectDate(next.year, next.month, 1)
+    }
   }
 
   function moveYear(delta) {
@@ -236,7 +259,9 @@ Panel {
     onDateChanged: {
       if (Model.keyForDate(clock.date) === String(root.todayKey)) return
       var followToday = root.viewingCurrentMonth
+      var wasSelectedToday = root.selectedKey === root.todayKey
       root.today = clock.date
+      if (wasSelectedToday) root.selectedDate = clock.date
       if (followToday) root.goToToday()
     }
   }
@@ -672,27 +697,59 @@ Panel {
                     model: modelData.days
 
                     Rectangle {
+                      id: dayCell
                       required property var modelData
+                      readonly property bool selected: modelData.key === root.selectedKey
 
                       width: root.cellWidth
                       height: root.cellHeight
                       radius: Style.cornerRadius
-                      // Today is outlined, not filled: a lit-up block shouts
-                      // over a grid this quiet.
-                      color: "transparent"
+                      // Today stays outlined; clicking another date gives it a
+                      // quiet fill so the almanac below has an obvious source.
+                      color: selected
+                        ? Style.selectedFillFor(root.contentForeground, Commons.Color.accent)
+                        : (cellMouse.containsMouse
+                            ? Style.hoverFillFor(root.contentForeground, Commons.Color.accent)
+                            : "transparent")
                       border.width: modelData.today ? Style.spacing.hairline : 0
                       border.color: Style.normalBorderFor(root.contentForeground, Commons.Color.accent)
 
-                      Text {
-                        textFormat: Text.PlainText
+                      Column {
                         anchors.centerIn: parent
-                        text: Commons.I18n.formatNumber(modelData.day)
-                        color: modelData.inMonth
-                          ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
-                          : Qt.darker(root.contentForeground, 2.2)
-                        font.family: root.contentFontFamily
-                        font.pixelSize: Style.font.body
-                        font.bold: modelData.today
+                        spacing: 0
+
+                        Text {
+                          anchors.horizontalCenter: parent.horizontalCenter
+                          textFormat: Text.PlainText
+                          text: Commons.I18n.formatNumber(modelData.day)
+                          color: modelData.inMonth
+                            ? (modelData.weekend ? Qt.darker(root.contentForeground, 1.45) : root.contentForeground)
+                            : Qt.darker(root.contentForeground, 2.2)
+                          font.family: root.contentFontFamily
+                          font.pixelSize: Style.font.body
+                          font.bold: modelData.today || dayCell.selected
+                        }
+
+                        Text {
+                          anchors.horizontalCenter: parent.horizontalCenter
+                          textFormat: Text.PlainText
+                          text: Almanac.lunarLabel(modelData.year, modelData.month, modelData.day)
+                          color: modelData.inMonth
+                            ? (dayCell.selected
+                                ? Style.selectedStateColor(root.contentForeground, Commons.Color.accent)
+                                : Qt.darker(root.contentForeground, 1.8))
+                            : Qt.darker(root.contentForeground, 2.4)
+                          font.family: root.contentFontFamily
+                          font.pixelSize: Style.font.caption
+                        }
+                      }
+
+                      MouseArea {
+                        id: cellMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.selectDate(modelData.year, modelData.month, modelData.day)
                       }
                     }
                   }
@@ -771,6 +828,298 @@ Panel {
                 foreground: root.contentForeground
                 fontFamily: root.contentFontFamily
                 onClicked: root.moveMonth(1)
+              }
+            }
+          }
+
+          // ---- Almanac for the selected day. Sits under the month grid as
+          //      its own block so the grid stays the picker while the selected
+          //      date opens into the full 黃曆 details.
+          Item {
+            width: parent.width
+            height: almanacColumn.height
+
+            Column {
+              id: almanacColumn
+              anchors.horizontalCenter: parent.horizontalCenter
+              width: gridColumn.width
+              spacing: Style.space(6)
+
+              readonly property int labelWidth: Style.space(44)
+              readonly property int valueWidth: width - labelWidth - Style.space(6)
+              readonly property int pairValueWidth: Math.floor((width - labelWidth * 2 - Style.space(6) * 3) / 2)
+              readonly property int timeChipWidth: Math.floor((width - root.cellSpacing * 6) / 7)
+
+              Rectangle {
+                width: parent.width
+                height: Style.spacing.hairline
+                color: root.contentForeground
+                opacity: 0.12
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(8)
+
+                Text {
+                  id: almanacTitle
+                  textFormat: Text.PlainText
+                  text: "黃曆"
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+
+                Text {
+                  textFormat: Text.PlainText
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: parent.width - almanacTitle.width - parent.spacing
+                  elide: Text.ElideRight
+                  text: root.selectedDateLabel() + "　農曆 " + root.almanac.lunarText
+                  color: Qt.darker(root.contentForeground, 1.45)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "節氣"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.valueWidth
+                  textFormat: Text.PlainText
+                  wrapMode: Text.Wrap
+                  text: root.almanac.jieQiText
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "胎神"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.valueWidth
+                  textFormat: Text.PlainText
+                  wrapMode: Text.Wrap
+                  text: root.almanac.taiShen
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "喜神"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.pairValueWidth
+                  textFormat: Text.PlainText
+                  text: root.almanac.xiShen
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "財神"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.pairValueWidth
+                  textFormat: Text.PlainText
+                  text: root.almanac.caiShen
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "日煞"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.pairValueWidth
+                  textFormat: Text.PlainText
+                  text: root.almanac.sha
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "日沖"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.pairValueWidth
+                  textFormat: Text.PlainText
+                  text: root.almanac.chong
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "宜"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.valueWidth
+                  textFormat: Text.PlainText
+                  wrapMode: Text.Wrap
+                  lineHeight: 1.15
+                  text: root.almanac.yi
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Row {
+                width: parent.width
+                spacing: Style.space(6)
+
+                Text {
+                  width: almanacColumn.labelWidth
+                  textFormat: Text.PlainText
+                  text: "忌"
+                  color: Qt.darker(root.contentForeground, 1.7)
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+
+                Text {
+                  width: almanacColumn.valueWidth
+                  textFormat: Text.PlainText
+                  wrapMode: Text.Wrap
+                  lineHeight: 1.15
+                  text: root.almanac.ji
+                  color: root.contentForeground
+                  font.family: root.contentFontFamily
+                  font.pixelSize: Style.font.bodySmall
+                }
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                text: "時辰吉凶"
+                color: Qt.darker(root.contentForeground, 1.7)
+                font.family: root.contentFontFamily
+                font.pixelSize: Style.font.bodySmall
+              }
+
+              Grid {
+                width: parent.width
+                columns: 7
+                columnSpacing: root.cellSpacing
+                rowSpacing: root.cellSpacing
+
+                Repeater {
+                  model: root.almanac.times
+
+                  Rectangle {
+                    required property var modelData
+                    readonly property bool auspicious: modelData.luck === "吉"
+
+                    width: almanacColumn.timeChipWidth
+                    height: Style.space(36)
+                    radius: Style.cornerRadius
+                    color: auspicious
+                      ? Style.normalFillFor(Commons.Color.accent, Commons.Color.accent)
+                      : Style.normalFillFor(Commons.Color.urgent, Commons.Color.urgent)
+                    border.width: Style.spacing.hairline
+                    border.color: auspicious
+                      ? Style.normalBorderFor(Commons.Color.accent, Commons.Color.accent)
+                      : Style.normalBorderFor(Commons.Color.urgent, Commons.Color.urgent)
+
+                    Column {
+                      anchors.centerIn: parent
+                      spacing: 0
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.range + " " + modelData.zhi
+                        color: root.contentForeground
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Style.font.caption
+                      }
+
+                      Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
+                        text: modelData.tianShen + " " + modelData.luck
+                        color: auspicious ? Commons.Color.accent : Commons.Color.urgent
+                        font.family: root.contentFontFamily
+                        font.pixelSize: Style.font.caption
+                        font.bold: true
+                      }
+                    }
+                  }
+                }
               }
             }
           }

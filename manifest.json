@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "cc.clock",
   "name": "My Clock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "copy0401",
   "license": "MIT",
-  "description": "Date/time label with a calendar popup, plus a narrow-weekday (n) format token",
+  "description": "Date/time label with a calendar popup, narrow-weekday format token, lunar dates and a Chinese almanac (黃曆)",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "My Clock",
-    "description": "Date/time label with a calendar popup",
+    "description": "Date/time label with a calendar popup, lunar dates and a 黃曆 almanac",
     "category": "Time",
     "allowMultiple": false
   },
